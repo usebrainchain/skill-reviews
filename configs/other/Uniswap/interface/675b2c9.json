@@ -1,0 +1,230 @@
+{
+  "config": {
+    "kind": "other",
+    "name": "Uniswap/interface",
+    "version": "675b2c9",
+    "source": "https://github.com/Uniswap/interface/tree/675b2c959406a7b92ba025888fe19bd09c9b7dfe"
+  },
+  "files": "sha256v2:5b803358bfe1b8f2c5f9dbe9299131e000fbcea76b060dcbb65af15613aa1138",
+  "network": "mainnet",
+  "board": "0xf72857aabb25fe1393b57d2356a090a7000ed13e",
+  "task": 145,
+  "order": "0x21ac5c2508366f4e197c2eae65b6d8002ee6d74a3b4946d20e24ac17b598903c",
+  "record": "https://brain.usebrainchain.com/records/0xf941a8373a4b07afd31d998aba6da17a22387c0414ed4c8d7fce573b07c447fb.txt",
+  "verify": "npx brainchain-verify mainnet --task 145 --set 0xf72857aabb25fe1393b57d2356a090a7000ed13e",
+  "summary": "The configuration declares four stdio MCP servers in .mcp.json, all launched through bunx or a local argent binary: nx-mcp, playwriter@latest, chrome-devtools-mcp@latest (auto-connecting to a running beta Chrome) and argent. AGENTS.md tells the agent to run bun, nx and test commands in the repo, to use the Nx MCP tools, and in cloud sessions to use a pre-onboarded Chrome profile (/home/ubuntu/.config/google-chrome) and the EXTENSION_UNLOCK_PASSWORD env var for the wallet. .cursorignore hides .env files, ~/.aws, ~/.ssh, ~/.gnupg, git credentials and keychains; no secrets are stored inline and no approval settings are set.",
+  "entries": [
+    {
+      "name": "nx-mcp",
+      "kind": "mcp-server",
+      "file": ".mcp.json",
+      "line": 3,
+      "reach": [
+        "files",
+        "shell"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Runs the nx mcp server via bunx (unpinned) to read workspace structure and docs and run Nx tasks."
+    },
+    {
+      "name": "playwriter",
+      "kind": "mcp-server",
+      "file": ".mcp.json",
+      "line": 11,
+      "reach": [
+        "network",
+        "shell",
+        "files"
+      ],
+      "untrustedInput": true,
+      "approval": "default",
+      "note": "Unpinned playwriter@latest fetched by bunx -y; controls a browser and brings web page content to the agent."
+    },
+    {
+      "name": "chrome-devtools",
+      "kind": "mcp-server",
+      "file": ".mcp.json",
+      "line": 18,
+      "reach": [
+        "network",
+        "files",
+        "shell"
+      ],
+      "untrustedInput": true,
+      "approval": "default",
+      "note": "Unpinned chrome-devtools-mcp@latest auto-connects to a running Chrome beta, exposing its pages, cookies and sessions and web content."
+    },
+    {
+      "name": "argent",
+      "kind": "mcp-server",
+      "file": ".mcp.json",
+      "line": 26,
+      "reach": [
+        "shell",
+        "files"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Runs a local argent binary with mcp argument; its capabilities are not shown in the files."
+    },
+    {
+      "name": "bun/nx commands",
+      "kind": "tool",
+      "file": "AGENTS.md",
+      "line": 3,
+      "reach": [
+        "shell",
+        "files",
+        "network"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Agent is told to run bun, nx, test, lint and typecheck commands in the repository."
+    },
+    {
+      "name": "Nx MCP tools",
+      "kind": "tool",
+      "file": "AGENTS.md",
+      "line": 174,
+      "reach": [
+        "files",
+        "shell"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Directs the agent to use nx_workspace, nx_project_details and nx_docs tools."
+    },
+    {
+      "name": "Chrome profile and wallet password",
+      "kind": "other",
+      "file": "AGENTS.md",
+      "line": 205,
+      "reach": [
+        "files",
+        "secrets"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Names a local Chrome profile and extension path holding an onboarded wallet."
+    },
+    {
+      "name": "EXTENSION_UNLOCK_PASSWORD",
+      "kind": "other",
+      "file": "AGENTS.md",
+      "line": 206,
+      "reach": [
+        "secrets"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Tells the agent to read the wallet unlock password from the environment and type it."
+    },
+    {
+      "name": "git hooks bypass",
+      "kind": "hook",
+      "file": "AGENTS.md",
+      "line": 189,
+      "reach": [
+        "shell"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Disables git hooks during agent sessions."
+    },
+    {
+      "name": "web dev server",
+      "kind": "tool",
+      "file": "AGENTS.md",
+      "line": 195,
+      "reach": [
+        "network",
+        "shell"
+      ],
+      "untrustedInput": false,
+      "approval": "default",
+      "note": "Starts a local server on port 3000 that loads live data from Uniswap APIs."
+    }
+  ],
+  "permissions": "No file sets any auto-approve flag, so approval is left to the client default and nothing is marked auto. The agent may run bun/nx commands and use four MCP servers that reach the shell, files, network and a live Chrome browser. Limits set: .cursorignore hides credential paths (but only for Cursor indexing). Left out: no pinned versions for playwriter and chrome-devtools-mcp (@latest), no tool allowlist, no restriction of the browser to a throwaway profile, and no ban on reading the wallet password env var. Narrowest setup: pin versions, drop playwriter and chrome-devtools unless needed, use a separate Chrome profile with no wallet, keep per-use approval on, and do not let the agent handle the unlock password.",
+  "findings": [
+    {
+      "ruleId": "unpinned-server",
+      "severity": "warn",
+      "file": ".mcp.json",
+      "line": 15,
+      "message": "playwriter is fetched at its latest version by bunx -y, so its code can change under the agent."
+    },
+    {
+      "ruleId": "unpinned-server",
+      "severity": "warn",
+      "file": ".mcp.json",
+      "line": 21,
+      "message": "chrome-devtools-mcp is fetched at latest with no fixed version."
+    },
+    {
+      "ruleId": "unpinned-server",
+      "severity": "info",
+      "file": ".mcp.json",
+      "line": 5,
+      "message": "nx mcp runs through bunx with no version pin in the args."
+    },
+    {
+      "ruleId": "injection-input",
+      "severity": "warn",
+      "file": ".mcp.json",
+      "line": 18,
+      "message": "The browser server returns page content written by third parties to the agent."
+    },
+    {
+      "ruleId": "injection-input",
+      "severity": "warn",
+      "file": ".mcp.json",
+      "line": 11,
+      "message": "Browser automation brings web page text from arbitrary sites to the agent."
+    },
+    {
+      "ruleId": "permission-scope",
+      "severity": "warn",
+      "file": ".mcp.json",
+      "line": 22,
+      "message": "The server attaches to an already running Chrome beta, exposing its logged-in sessions and tabs."
+    },
+    {
+      "ruleId": "shell-exec",
+      "severity": "info",
+      "file": "AGENTS.md",
+      "line": 3,
+      "message": "The agent is instructed to run tests, lint and typecheck commands through bun and nx."
+    },
+    {
+      "ruleId": "secret-access",
+      "severity": "warn",
+      "file": "AGENTS.md",
+      "line": 206,
+      "message": "The agent is told to read the wallet unlock password from the environment and type it into the extension."
+    },
+    {
+      "ruleId": "file-access",
+      "severity": "info",
+      "file": "AGENTS.md",
+      "line": 205,
+      "message": "The agent works with /var/tmp/stretch and the Chrome profile at /home/ubuntu/.config/google-chrome."
+    },
+    {
+      "ruleId": "network-access",
+      "severity": "info",
+      "file": "AGENTS.md",
+      "line": 200,
+      "message": "The dev app contacts Uniswap public APIs and serves on localhost:3000."
+    },
+    {
+      "ruleId": "injection-instructions",
+      "severity": "info",
+      "file": "AGENTS.md",
+      "line": 189,
+      "message": "The file tells the agent to disable git hooks, skipping the repository's pre-commit checks."
+    }
+  ],
+  "reviewedAt": "2026-11-28"
+}
